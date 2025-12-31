@@ -208,6 +208,15 @@ To add multiple arguments, add `--browser-arg` for each argument:
 shot-scraper https://simonwillison.net/ -o no-hinting-no-gpu.png \
   --height 800 --browser-arg "--font-render-hinting=none" --browser-arg "--disable-gpu"
 ```
+## Using a proxy
+
+You can use a proxy server with the `--proxy` option. This supports both HTTP and SOCKS5 proxies.
+
+```bash
+shot-scraper https://datasette.io/ --proxy "socks5://localhost:1080"
+```
+This can be useful for taking screenshots of sites that are only accessible through a VPN or an SSH tunnel.
+
 ## Taking screenshots of local HTML files
 
 You can pass the path to an HTML file on disk to take a screenshot of that rendered file:
@@ -364,6 +373,8 @@ Options:
   -b, --browser [chromium|firefox|webkit|chrome|chrome-beta]
                                   Which browser to use
   --browser-arg TEXT              Additional arguments to pass to the browser
+  --proxy TEXT                    Proxy server, e.g. http://localhost:8080 or
+                                  socks5://localhost:1080
   --user-agent TEXT               User-Agent header to use
   --reduced-motion                Emulate 'prefers-reduced-motion' media feature
   --fail                          Fail with an error code if a page returns an

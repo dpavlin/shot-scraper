@@ -67,6 +67,8 @@ Options:
   -b, --browser [chromium|firefox|webkit|chrome|chrome-beta]
                                   Which browser to use
   --browser-arg TEXT              Additional arguments to pass to the browser
+  --proxy TEXT                    Proxy server, e.g. http://localhost:8080 or
+                                  socks5://localhost:1080
   --user-agent TEXT               User-Agent header to use
   --fail                          Fail with an error code if a page returns an
                                   HTTP error

@@ -50,6 +50,14 @@ def browser_args_option(fn):
     return fn
 
 
+def proxy_option(fn):
+    click.option(
+        "--proxy",
+        help="Proxy server, e.g. http://localhost:8080 or socks5://localhost:1080",
+    )(fn)
+    return fn
+
+
 def user_agent_option(fn):
     click.option("--user-agent", help="User-Agent header to use")(fn)
     return fn
@@ -246,6 +254,7 @@ def cli():
 @log_console_option
 @browser_option
 @browser_args_option
+@proxy_option
 @user_agent_option
 @reduced_motion_option
 @skip_fail_options
@@ -277,6 +286,7 @@ def shot(
     log_console,
     browser,
     browser_args,
+    proxy,
     user_agent,
     reduced_motion,
     skip,
@@ -352,6 +362,7 @@ def shot(
             bypass_csp=bypass_csp,
             auth_username=auth_username,
             auth_password=auth_password,
+            proxy=proxy,
         )
         if interactive or devtools:
             use_existing_page = True
@@ -408,10 +419,13 @@ def _browser_context(
     auth_username=None,
     auth_password=None,
     record_har_path=None,
+    proxy=None,
 ):
     browser_kwargs = dict(
         headless=not interactive, devtools=devtools, args=browser_args
     )
+    if proxy:
+        browser_kwargs["proxy"] = {"server": proxy}
     if browser == "chromium":
         browser_obj = p.chromium.launch(**browser_kwargs)
     elif browser == "firefox":
@@ -480,6 +494,7 @@ def _browser_context(
 )
 @browser_option
 @browser_args_option
+@proxy_option
 @user_agent_option
 @reduced_motion_option
 @log_console_option
@@ -518,6 +533,7 @@ def multi(
     outputs,
     browser,
     browser_args,
+    proxy,
     user_agent,
     reduced_motion,
     log_console,
@@ -580,6 +596,7 @@ def multi(
             auth_username=auth_username,
             auth_password=auth_password,
             record_har_path=har_file or None,
+            proxy=proxy,
         )
         try:
             for shot in shots:
@@ -671,6 +688,7 @@ def multi(
 @log_console_option
 @skip_fail_options
 @bypass_csp_option
+@proxy_option
 @http_auth_options
 def accessibility(
     url,
@@ -682,6 +700,7 @@ def accessibility(
     skip,
     fail,
     bypass_csp,
+    proxy,
     auth_username,
     auth_password,
 ):
@@ -701,6 +720,7 @@ def accessibility(
             bypass_csp=bypass_csp,
             auth_username=auth_username,
             auth_password=auth_password,
+            proxy=proxy,
         )
         page = context.new_page()
         if log_console:
@@ -751,6 +771,7 @@ def accessibility(
 @log_console_option
 @skip_fail_options
 @bypass_csp_option
+@proxy_option
 @http_auth_options
 def har(
     url,
@@ -766,6 +787,7 @@ def har(
     skip,
     fail,
     bypass_csp,
+    proxy,
     auth_username,
     auth_password,
 ):
@@ -807,6 +829,7 @@ def har(
             auth_username=auth_username,
             auth_password=auth_password,
             record_har_path=str(output),
+            proxy=proxy,
         )
         page = context.new_page()
         if log_console:
@@ -957,6 +980,7 @@ def _extract_har_entry(entry, extract_dir, existing_files, file_exists_fn, zip_f
 )
 @browser_option
 @browser_args_option
+@proxy_option
 @user_agent_option
 @reduced_motion_option
 @log_console_option
@@ -972,6 +996,7 @@ def javascript(
     raw,
     browser,
     browser_args,
+    proxy,
     user_agent,
     reduced_motion,
     log_console,
@@ -1033,6 +1058,7 @@ def javascript(
             bypass_csp=bypass_csp,
             auth_username=auth_username,
             auth_password=auth_password,
+            proxy=proxy,
         )
         page = context.new_page()
         if log_console:
@@ -1108,6 +1134,7 @@ def javascript(
 @skip_fail_options
 @bypass_csp_option
 @silent_option
+@proxy_option
 @http_auth_options
 def pdf(
     url,
@@ -1129,6 +1156,7 @@ def pdf(
     fail,
     bypass_csp,
     silent,
+    proxy,
     auth_username,
     auth_password,
 ):
@@ -1158,6 +1186,7 @@ def pdf(
             auth_username=auth_username,
             auth_password=auth_password,
             timeout=timeout,
+            proxy=proxy,
         )
         page = context.new_page()
         if log_console:
@@ -1221,6 +1250,7 @@ def pdf(
 @log_console_option
 @browser_option
 @browser_args_option
+@proxy_option
 @user_agent_option
 @skip_fail_options
 @bypass_csp_option
@@ -1236,6 +1266,7 @@ def html(
     log_console,
     browser,
     browser_args,
+    proxy,
     user_agent,
     skip,
     fail,
@@ -1268,6 +1299,7 @@ def html(
             bypass_csp=bypass_csp,
             auth_username=auth_username,
             auth_password=auth_password,
+            proxy=proxy,
         )
         page = context.new_page()
         if log_console:
@@ -1329,10 +1361,11 @@ def install(browser):
 )
 @browser_option
 @browser_args_option
+@proxy_option
 @user_agent_option
 @click.option("--devtools", is_flag=True, help="Open browser DevTools")
 @log_console_option
-def auth(url, context_file, browser, browser_args, user_agent, devtools, log_console):
+def auth(url, context_file, browser, browser_args, proxy, user_agent, devtools, log_console):
     """
     Open a browser so user can manually authenticate with the specified site,
     then save the resulting authentication context to a file.
@@ -1350,6 +1383,7 @@ def auth(url, context_file, browser, browser_args, user_agent, devtools, log_con
             browser=browser,
             browser_args=browser_args,
             user_agent=user_agent,
+            proxy=proxy,
         )
         context = browser_obj.new_context()
         page = context.new_page()

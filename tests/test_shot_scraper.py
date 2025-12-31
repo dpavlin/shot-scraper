@@ -450,3 +450,44 @@ def test_har_extract_content_type_extension(http_server):
         # The file should have .html extension based on content-type text/html
         html_files = list(extract_dir.glob("*.html"))
         assert len(html_files) >= 1, f"Should have .html file, got: {list(extract_dir.glob('*'))}"
+
+
+@patch("shot_scraper.cli.sync_playwright")
+def test_proxy_passed_to_launch(mock_sync_playwright):
+    # Mocking the playwright context manager and browser objects
+    mock_playwright = MagicMock()
+    mock_sync_playwright.return_value.__enter__.return_value = mock_playwright
+    
+    mock_browser_obj = MagicMock()
+    mock_playwright.chromium.launch.return_value = mock_browser_obj
+    
+    mock_context = MagicMock()
+    mock_browser_obj.new_context.return_value = mock_context
+    
+    runner = CliRunner()
+    result = runner.invoke(cli, ["shot", "https://example.com", "--proxy", "http://proxy:8080"])
+    
+    assert result.exit_code == 0
+    # Check if chromium.launch was called with the proxy
+    args, kwargs = mock_playwright.chromium.launch.call_args
+    assert kwargs["proxy"] == {"server": "http://proxy:8080"}
+
+@patch("shot_scraper.cli.sync_playwright")
+def test_proxy_passed_to_launch_multi(mock_sync_playwright):
+    mock_playwright = MagicMock()
+    mock_sync_playwright.return_value.__enter__.return_value = mock_playwright
+    mock_browser_obj = MagicMock()
+    mock_playwright.chromium.launch.return_value = mock_browser_obj
+    mock_context = MagicMock()
+    mock_browser_obj.new_context.return_value = mock_context
+    
+    runner = CliRunner()
+    with runner.isolated_filesystem():
+        with open("multi.yaml", "w") as f:
+            f.write("- url: https://example.com")
+        
+        result = runner.invoke(cli, ["multi", "multi.yaml", "--proxy", "socks5://localhost:1080"])
+        
+    assert result.exit_code == 0
+    args, kwargs = mock_playwright.chromium.launch.call_args
+    assert kwargs["proxy"] == {"server": "socks5://localhost:1080"}

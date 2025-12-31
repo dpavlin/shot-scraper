@@ -126,6 +126,8 @@ Options:
   --fail                 Fail with an error code if a page returns an HTTP error
   --skip                 Skip pages that return HTTP errors
   --bypass-csp           Bypass Content-Security-Policy
+  --proxy TEXT           Proxy server, e.g. http://localhost:8080 or
+                         socks5://localhost:1080
   --auth-password TEXT   Password for HTTP Basic authentication
   --auth-username TEXT   Username for HTTP Basic authentication
   --help                 Show this message and exit.
